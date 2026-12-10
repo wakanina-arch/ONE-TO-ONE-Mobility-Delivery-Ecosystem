@@ -10,8 +10,10 @@ import { obtenerMiPosicion, entrarACola, moverAlFinal, actualizarEstadoCola, sal
 import { createClient } from '@/lib/supabase/client'
 import { getPanelSession } from '@/components/PanelAccessModal'
 import { QRScanner } from './components/QRScanner'
+import { RyderProfilePanel } from './components/RyderProfilePanel'
+import { PanelRyderOverlay } from './components/PanelRyderOverlay'
 import { getWeatherWithRain, type WeatherZone, ZONE_COORDS } from '@/lib/delivery/weather-service'
-import { MapPin, User, LogOut, Sun, CloudRain, Navigation, Bike, CheckCircle2, Thermometer } from 'lucide-react'
+import { MapPin, User, LogOut, Sun, CloudRain, Navigation, Bike, CheckCircle2, Thermometer, Power, LayoutDashboard } from 'lucide-react'
 
 const DynamicMap = dynamic(() => import('./components/live-map'), {
   ssr: false,
@@ -41,6 +43,7 @@ export default function DeliveryMapPage() {
   const [totalEnCola, setTotalEnCola] = useState<number>(0)
     const [mostrarEscanner, setMostrarEscanner] = useState(false)
   const [clima, setClima] = useState<{ temp: number; lluvia: number; condicion: string } | null>(null)
+  const [mostrarPerfilRyder, setMostrarPerfilRyder] = useState(false)
 
   // Cargar sector guardado
   useEffect(() => {
@@ -304,19 +307,24 @@ export default function DeliveryMapPage() {
           </div>
         </div>
 
-        <div className="flex items-center gap-1">
-          {/* Sectores con texto */}
-          <button onClick={() => router.push('/sectores')} className="flex items-center gap-1.5 px-2 py-2 text-slate-300 hover:text-white transition">
-            <MapPin className="h-4 w-4" />
-            <span className="text-xs font-medium">Sectores</span>
+                         <div className="flex items-center gap-1">
+          {/* Botón para abrir el Panel Ryder (Overlay) */}
+          <button
+            onClick={() => setMostrarPerfilRyder(true)}
+            className="flex items-center gap-1.5 px-2 py-2 text-slate-300 hover:text-white transition"
+            title="Abrir Panel"
+          >
+            <span className="text-xs font-medium">abrir Panel</span>
+            <LayoutDashboard className="h-4 w-4" />
           </button>
-          {/* Perfil */}
-          <button onClick={() => router.push('/ryder')} className="flex items-center gap-1.5 px-2 py-2 text-slate-300 hover:text-white transition">
-            <User className="h-4 w-4" />
-            <span className="text-xs font-medium">Perfil</span>
-          </button>
-          {/* Terminar jornada */}
-          <button onClick={terminarJornada} className="flex items-center justify-center h-8 w-8 text-slate-400 hover:text-red-400 transition ml-1">
+
+          {/* Terminar jornada (LogOut) */}
+          <button
+            onClick={terminarJornada}
+            className="flex items-center gap-1.5 px-2 py-2 text-slate-300 hover:text-red-400 transition ml-1"
+            title="Terminar jornada"
+          >
+            <span className="text-xs font-medium">Salir</span>
             <LogOut className="h-4 w-4" />
           </button>
         </div>
@@ -534,7 +542,20 @@ export default function DeliveryMapPage() {
               </p>
             </div>
           )}
-
+{/* Overlay del Panel Ryder */}
+{mostrarPerfilRyder && (
+  <div className="fixed inset-0 z-[10000] flex items-center justify-center bg-black/20 p-4">
+    <div className="flex h-[50vh] w-full max-w-sm flex-col overflow-hidden rounded-3xl bg-black/40 shadow-2xl backdrop-blur-2xl">
+      <PanelRyderOverlay 
+        onClose={() => setMostrarPerfilRyder(false)} 
+        onNavigate={(href) => {
+          setMostrarPerfilRyder(false)
+          router.push(href)
+        }} 
+      />
+    </div>
+  </div>
+)}
         </div>
       </section>
 
@@ -581,7 +602,8 @@ export default function DeliveryMapPage() {
           }}
           onClose={() => setMostrarEscanner(false)}
         />
-      )}
+          )}
+          
         </div>,
         document.body
       )}
