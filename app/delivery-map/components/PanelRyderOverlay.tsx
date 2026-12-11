@@ -1,6 +1,6 @@
 'use client'
 
-import { ArrowLeft, User, BarChart3, BookOpen, ChevronRight, Map as MapIcon, MapPin, Package } from 'lucide-react'
+import { ArrowLeft, User, BarChart3, BookOpen, ChevronRight, Map as MapIcon, MapPin, Package, MessageCircle, Zap } from 'lucide-react'
 
 interface PanelRyderOverlayProps {
   onClose: () => void
@@ -11,8 +11,8 @@ export function PanelRyderOverlay({ onClose, onNavigate }: PanelRyderOverlayProp
   const items = [
     { label: 'Sectores', description: 'Cambia de zona o revisa tu cola', icon: MapPin, href: '/sectores' },
     { label: 'Pendientes', description: 'Rescata servicios atascados', icon: Package, href: '/pendientes' },
-    { label: 'Área Personal', description: 'Perfil, salud, seguridad social', icon: User, href: '/ryder' },
-    { label: 'Estadísticas', description: 'Entregas, kilómetros, ganancias', icon: BarChart3, href: '/delivery/estadisticas' },
+    { label: 'Telemetría', description: 'Entregas, kilómetros, ganancias', icon: BarChart3, href: '/telemetria' },
+    { label: 'Canal Ryder', description: 'Frecuencia de comunicación de la alianza', icon: Zap, href: '/canal' },
     { label: 'Wikipedia', description: 'Consulta offline mientras esperas', icon: BookOpen, href: '/delivery/wikipedia' },
   ]
 

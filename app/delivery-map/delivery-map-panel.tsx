@@ -1,21 +1,22 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useRouter } from 'next/navigation'
 import dynamic from 'next/dynamic'
 import { QRCodeSVG } from 'qrcode.react'
 import type { Order } from '@/lib/delivery/delivery-models'
-import { obtenerMiPosicion, entrarACola, moverAlFinal, actualizarEstadoCola, salirDeCola } from '@/lib/delivery/queue-logic'
+import { obtenerMiPosicion, entrarACola } from '@/lib/delivery/queue-logic'
 import { createClient } from '@/lib/supabase/client'
 import { getPanelSession } from '@/components/PanelAccessModal'
 import { QRScanner } from './components/QRScanner'
-import { RyderProfilePanel } from './components/RyderProfilePanel'
 import { PanelRyderOverlay } from './components/PanelRyderOverlay'
 import { SectoresOverlay } from './components/SectoresOverlay'
 import { PendientesOverlay } from './components/PendientesOverlay'
-import { getWeatherWithRain, type WeatherZone, ZONE_COORDS } from '@/lib/delivery/weather-service'
-import { MapPin, User, LogOut, Sun, CloudRain, Navigation, Bike, CheckCircle2, Thermometer, Power, LayoutDashboard } from 'lucide-react'
+import { EstadisticasOverlay } from './components/EstadisticasOverlay'
+import { CanalRyderOverlay } from './components/CanalRyderOverlay'
+import { getWeatherWithRain, type WeatherZone } from '@/lib/delivery/weather-service'
+import { LogOut, CloudRain, Navigation, CheckCircle2, Thermometer, LayoutDashboard } from 'lucide-react'
 
 const DynamicMap = dynamic(() => import('./components/live-map'), {
   ssr: false,
@@ -48,6 +49,8 @@ export default function DeliveryMapPage() {
   const [mostrarPerfilRyder, setMostrarPerfilRyder] = useState(false)
   const [mostrarSectores, setMostrarSectores] = useState(false)
   const [mostrarPendientes, setMostrarPendientes] = useState(false)
+  const [mostrarEstadisticas, setMostrarEstadisticas] = useState(false)
+  const [mostrarHangar, setMostrarHangar] = useState(false)
 
   // Cargar sector guardado
   useEffect(() => {
@@ -570,6 +573,10 @@ export default function DeliveryMapPage() {
     setMostrarSectores(true)
   } else if (href === '/pendientes') {
     setMostrarPendientes(true) // <-- Abre el overlay de Pendientes
+  } else if (href === '/telemetria') {
+    setMostrarEstadisticas(true) // <-- Abre el nuevo overlay Telemetría
+  } else if (href === '/canal') {
+    setMostrarHangar(true) // <-- Abre el Hangar
   } else {
     router.push(href)
   }
@@ -606,6 +613,32 @@ export default function DeliveryMapPage() {
           setPendingOrderSource('rescue')
           setMostrarConfirmacionRechazo(true)
         }}
+      />
+    </div>
+  </div>
+          )}
+          {mostrarEstadisticas && (
+  <div className="fixed inset-0 z-[10000] flex items-center justify-center p-4 pt-20">
+    <div className="flex h-[60vh] w-full max-w-md flex-col overflow-hidden rounded-3xl bg-black/80 shadow-2xl backdrop-blur-2xl border border-white/20">
+      <EstadisticasOverlay 
+        onClose={() => setMostrarEstadisticas(false)} 
+        onBackToPanel={() => {
+          setMostrarEstadisticas(false)
+          setMostrarPerfilRyder(true)
+        }} 
+      />
+    </div>
+  </div>
+          )}
+          {mostrarHangar && (
+  <div className="fixed inset-0 z-[10000] flex items-center justify-center p-4 pt-20">
+    <div className="flex h-[60vh] w-full max-w-md flex-col overflow-hidden rounded-3xl bg-black/80 shadow-2xl backdrop-blur-2xl border border-white/20">
+      <CanalRyderOverlay 
+        onClose={() => setMostrarHangar(false)} 
+        onBackToPanel={() => {
+          setMostrarHangar(false)
+          setMostrarPerfilRyder(true)
+        }} 
       />
     </div>
   </div>
