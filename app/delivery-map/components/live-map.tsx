@@ -200,10 +200,10 @@ const [merchantsWithPendingOrders, setMerchantsWithPendingOrders] = useState<Set
 
     if (merchantIds.length > 0) {
       const [ordersResult, ridersResult] = await Promise.all([
-        supabase
+                supabase
           .from('orders')
           .select('id, merchant_id, delivery_address, delivery_lat, delivery_lng, created_at')
-          .eq('status', 'preparing')
+          .in('status', ['preparing', 'ready', 'picked_up']) // <-- Todos los activos
           .is('rider_id', null)
           .in('merchant_id', merchantIds)
           .order('created_at', { ascending: true }),

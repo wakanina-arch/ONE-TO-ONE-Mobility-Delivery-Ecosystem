@@ -12,6 +12,8 @@ import { getPanelSession } from '@/components/PanelAccessModal'
 import { QRScanner } from './components/QRScanner'
 import { RyderProfilePanel } from './components/RyderProfilePanel'
 import { PanelRyderOverlay } from './components/PanelRyderOverlay'
+import { SectoresOverlay } from './components/SectoresOverlay'
+import { PendientesOverlay } from './components/PendientesOverlay'
 import { getWeatherWithRain, type WeatherZone, ZONE_COORDS } from '@/lib/delivery/weather-service'
 import { MapPin, User, LogOut, Sun, CloudRain, Navigation, Bike, CheckCircle2, Thermometer, Power, LayoutDashboard } from 'lucide-react'
 
@@ -44,6 +46,8 @@ export default function DeliveryMapPage() {
     const [mostrarEscanner, setMostrarEscanner] = useState(false)
   const [clima, setClima] = useState<{ temp: number; lluvia: number; condicion: string } | null>(null)
   const [mostrarPerfilRyder, setMostrarPerfilRyder] = useState(false)
+  const [mostrarSectores, setMostrarSectores] = useState(false)
+  const [mostrarPendientes, setMostrarPendientes] = useState(false)
 
   // Cargar sector guardado
   useEffect(() => {
@@ -139,6 +143,14 @@ export default function DeliveryMapPage() {
     }
   }, [pendingOrder, activeOrder, pendingOrderSource])
 
+    useEffect(() => {
+    const debeAbrirOverlay = sessionStorage.getItem('abrirOverlayAlVolver')
+    if (debeAbrirOverlay === 'true') {
+      setMostrarPerfilRyder(true)
+      sessionStorage.removeItem('abrirOverlayAlVolver')
+    }
+    }, [])
+  
   // Listener para nuevos pedidos (simulación)
   useEffect(() => {
     const handleNuevoPedido = (event: Event) => {
@@ -307,16 +319,19 @@ export default function DeliveryMapPage() {
           </div>
         </div>
 
-                         <div className="flex items-center gap-1">
+              <div className="flex items-center gap-1">
           {/* Botón para abrir el Panel Ryder (Overlay) */}
           <button
             onClick={() => setMostrarPerfilRyder(true)}
             className="flex items-center gap-1.5 px-2 py-2 text-slate-300 hover:text-white transition"
             title="Abrir Panel"
           >
-            <span className="text-xs font-medium">abrir Panel</span>
+            <span className="text-xs font-medium">Panel</span>
             <LayoutDashboard className="h-4 w-4" />
           </button>
+
+          {/* Botón para abrir Sectores (Overlay) */}
+          
 
           {/* Terminar jornada (LogOut) */}
           <button
@@ -382,6 +397,7 @@ export default function DeliveryMapPage() {
             } else {
               alert('Este pedido ya no está disponible o ya fue tomado.')
             }
+          setMostrarPendientes(true)
           }}
         />
 
@@ -544,14 +560,52 @@ export default function DeliveryMapPage() {
           )}
 {/* Overlay del Panel Ryder */}
 {mostrarPerfilRyder && (
-  <div className="fixed inset-0 z-[10000] flex items-center justify-center bg-black/20 p-4">
-    <div className="flex h-[50vh] w-full max-w-sm flex-col overflow-hidden rounded-3xl bg-black/40 shadow-2xl backdrop-blur-2xl">
+  <div className="fixed inset-0 z-[10000] flex items-center justify-center p-4 pt-20">
+    <div className="flex h-[60vh] w-full max-w-md flex-col overflow-hidden rounded-3xl bg-black/80 shadow-2xl backdrop-blur-2xl border border-white/20">
       <PanelRyderOverlay 
         onClose={() => setMostrarPerfilRyder(false)} 
         onNavigate={(href) => {
-          setMostrarPerfilRyder(false)
-          router.push(href)
+  setMostrarPerfilRyder(false)
+  if (href === '/sectores') {
+    setMostrarSectores(true)
+  } else if (href === '/pendientes') {
+    setMostrarPendientes(true) // <-- Abre el overlay de Pendientes
+  } else {
+    router.push(href)
+  }
+}} 
+      />
+    </div>
+  </div>
+)}
+                    {mostrarSectores && (
+  <div className="fixed inset-0 z-[10000] flex items-center justify-center p-4 pt-20">
+    <div className="flex h-[60vh] w-full max-w-md flex-col overflow-hidden rounded-3xl bg-black/80 shadow-2xl backdrop-blur-2xl border border-white/20">
+      <SectoresOverlay 
+        onClose={() => setMostrarSectores(false)} 
+        onBackToPanel={() => {
+          setMostrarSectores(false)
+          setMostrarPerfilRyder(true) // <-- Abre el Panel Ryder
         }} 
+      />
+    </div>
+  </div>
+          )}
+          {mostrarPendientes && (
+  <div className="fixed inset-0 z-[10000] flex items-center justify-center p-4 pt-20">
+    <div className="flex h-[60vh] w-full max-w-md flex-col overflow-hidden rounded-3xl bg-black/80 shadow-2xl backdrop-blur-2xl border border-white/20">
+      <PendientesOverlay 
+        onClose={() => setMostrarPendientes(false)} 
+        onBackToPanel={() => {
+          setMostrarPendientes(false)
+          setMostrarPerfilRyder(true) // Volver al panel
+        }}
+        onSelectOrder={(order) => {
+          setMostrarPendientes(false) // Cerrar pendientes
+          setPendingOrder(order)      // Abrir el modal de aceptar/rechazar
+          setPendingOrderSource('rescue')
+          setMostrarConfirmacionRechazo(true)
+        }}
       />
     </div>
   </div>

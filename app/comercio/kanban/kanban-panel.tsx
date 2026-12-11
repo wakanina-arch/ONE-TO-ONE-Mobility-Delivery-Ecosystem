@@ -65,7 +65,7 @@ const ESTADOS_CONFIG: Record<string, { label: string; color: string; tab: Tab }>
 const ESTADOS_POR_TAB: Record<Tab, string[]> = {
   recepcion:  ['created', 'accepted'],
   produccion: ['preparing', 'ready'], // Aquí se queda hasta que el Ryder lo recoja
-  entrega:    ['picked_up', 'delivering'], // Solo cuando ya se lo llevó el Ryder
+  entrega:    ['ready', 'picked_up', 'delivering'], // Solo cuando ya se lo llevó el Ryder
   historial:  ['delivered', 'cancelled'],
 }
 
@@ -214,8 +214,13 @@ function OrderCard({
           </>
         )}
 
-                        {activeTab === 'entrega' && (
+                                       {activeTab === 'entrega' && (
           <>
+            {order.status === 'ready' && !order.rider_id && (
+              <div className="flex-1 h-7 flex items-center justify-center rounded-md bg-red-500/20 text-red-400 text-[10px] font-bold">
+                <Package className="h-3 w-3 mr-1" /> Sin Ryder asignado
+              </div>
+            )}
             {order.status === 'picked_up' && (
               <div className="flex-1 h-7 flex items-center justify-center rounded-md bg-amber-500/20 text-amber-500 text-[10px] font-bold animate-pulse">
                 <Package className="h-3 w-3 mr-1" /> En camino...
@@ -224,7 +229,7 @@ function OrderCard({
             {order.status === 'delivering' && (
               <Button
                 onClick={() => onUpdateStatus(order.id, 'delivered')}
-                className="flex-1 h-7 text-[9px] bg-emerald-500 hover:bg-emerald-600 text-white shadow-lg shadow-emerald-500/20" // Botón Esmeralda
+                className="flex-1 h-7 text-[9px] bg-emerald-500 hover:bg-emerald-600 text-white shadow-lg shadow-emerald-500/20"
               >
                 <CheckCircle className="h-3 w-3 mr-1" /> Entregado
               </Button>
@@ -253,33 +258,37 @@ function KanbanPanel() {
   const [orders, setOrders] = useState<Order[]>([])
   const [activeTab, setActiveTab] = useState<Tab>('recepcion')
   const [loading, setLoading] = useState(true)
-          const [merchantId, setMerchantId] = useState<string | null>(null)
+  const [merchantId, setMerchantId] = useState<string | null>(null)
   const [merchantName, setMerchantName] = useState<string | null>(null)
   const [kanbanTabs, setKanbanTabs] = useState<string[]>(['recepcion', 'produccion', 'entrega', 'historial'])
   const [sessionReady, setSessionReady] = useState(false)
 
   // 1. Cargar sesión post-montaje (evita hydration mismatch de localStorage en SSR)
-    useEffect(() => {
-    const session = getPanelSession('merchant')
-    setMerchantId(session?.id ?? null)
-    setMerchantName(session?.name ?? null)
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      const session = getPanelSession('merchant')
+      setMerchantId(session?.id ?? null)
+      setMerchantName(session?.name ?? null)
 
-    // Si hay sesión, cargar kanban_tabs
-    if (session?.id) {
-      const supabase = createClient()
-      supabase
-        .from('merchants')
-        .select('kanban_tabs')
-        .eq('id', session.id)
-        .single()
-        .then(({ data }) => {
-          if (data?.kanban_tabs && Array.isArray(data.kanban_tabs)) {
-            setKanbanTabs(data.kanban_tabs)
-          }
-        })
-    }
+      // Si hay sesión, cargar kanban_tabs
+      if (session?.id) {
+        const supabase = createClient()
+        supabase
+          .from('merchants')
+          .select('kanban_tabs')
+          .eq('id', session.id)
+          .single()
+          .then(({ data }) => {
+            if (data?.kanban_tabs && Array.isArray(data.kanban_tabs)) {
+              setKanbanTabs(data.kanban_tabs)
+            }
+          })
+      }
 
-    setSessionReady(true)
+      setSessionReady(true)
+    }, 0)
+
+    return () => window.clearTimeout(timer)
   }, [])
 
   // 2. Redirect solo cuando la sesión ya se resolvió en cliente
@@ -292,7 +301,7 @@ function KanbanPanel() {
 
     const supabase = createClient()
 
-    const { data, error } = await supabase
+        const { data, error } = await supabase
       .from('orders')
       .select(`
         *,
@@ -305,6 +314,7 @@ function KanbanPanel() {
         )
       `)
       .eq('merchant_id', merchantId)
+      .in('status', ['created', 'accepted', 'preparing', 'ready', 'picked_up', 'delivering', 'delivered', 'cancelled'])
       .order('created_at', { ascending: false })
 
     if (error) {
