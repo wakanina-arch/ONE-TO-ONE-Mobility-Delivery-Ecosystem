@@ -15,6 +15,7 @@ import { SectoresOverlay } from './components/SectoresOverlay'
 import { PendientesOverlay } from './components/PendientesOverlay'
 import { EstadisticasOverlay } from './components/EstadisticasOverlay'
 import { CanalRyderOverlay } from './components/CanalRyderOverlay'
+import { WikipediaOverlay } from './components/WikipediaOverlay'
 import { getWeatherWithRain, type WeatherZone } from '@/lib/delivery/weather-service'
 import { LogOut, CloudRain, Navigation, CheckCircle2, Thermometer, LayoutDashboard } from 'lucide-react'
 
@@ -51,7 +52,7 @@ export default function DeliveryMapPage() {
   const [mostrarPendientes, setMostrarPendientes] = useState(false)
   const [mostrarEstadisticas, setMostrarEstadisticas] = useState(false)
   const [mostrarHangar, setMostrarHangar] = useState(false)
-
+  const [mostrarWikipedia, setMostrarWikipedia] = useState(false)
   // Cargar sector guardado
   useEffect(() => {
     const savedSectorId = localStorage.getItem('rider-sector-id')
@@ -576,7 +577,9 @@ export default function DeliveryMapPage() {
   } else if (href === '/telemetria') {
     setMostrarEstadisticas(true) // <-- Abre el nuevo overlay Telemetría
   } else if (href === '/canal') {
-    setMostrarHangar(true) // <-- Abre el Hangar
+    setMostrarHangar(true) // <-- Abre el Canal Ryder
+  } else if (href === '/delivery/wikipedia') {
+    setMostrarWikipedia(true) // <-- Abre el overlay
   } else {
     router.push(href)
   }
@@ -637,6 +640,19 @@ export default function DeliveryMapPage() {
         onClose={() => setMostrarHangar(false)} 
         onBackToPanel={() => {
           setMostrarHangar(false)
+          setMostrarPerfilRyder(true)
+        }} 
+      />
+    </div>
+  </div>
+          )}
+          {mostrarWikipedia && (
+  <div className="fixed inset-0 z-[10000] flex items-center justify-center p-4 pt-20">
+    <div className="flex h-[60vh] w-full max-w-md flex-col overflow-hidden rounded-3xl bg-black/80 shadow-2xl backdrop-blur-2xl border border-white/20">
+      <WikipediaOverlay 
+        onClose={() => setMostrarWikipedia(false)} 
+        onBackToPanel={() => {
+          setMostrarWikipedia(false)
           setMostrarPerfilRyder(true)
         }} 
       />
