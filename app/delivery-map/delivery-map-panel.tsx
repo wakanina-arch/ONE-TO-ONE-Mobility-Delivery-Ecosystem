@@ -355,24 +355,17 @@ export default function DeliveryMapPage() {
           sectorId={sectorId}
           activeOrder={activeOrder}
           showOnlyTask={Boolean(activeOrder)}
-          onSelectMerchant={async (merchantId: string) => {
+                    onSelectMerchant={async (merchantId: string) => {
             // Buscar el pedido pendiente de ese comercio
             const supabase = createClient()
             const { data: orderData } = await supabase
               .from('orders')
               .select(`
-                id,
-                status,
-                total,
-                delivery_address,
-                delivery_lat,
-                delivery_lng,
-                created_at,
-                merchant_id,
+                id, status, total, delivery_address, delivery_lat, delivery_lng, created_at, merchant_id,
                 merchants!inner ( name, sector, address )
               `)
               .eq('merchant_id', merchantId)
-              .eq('status', 'preparing')
+              .in('status', ['preparing', 'ready', 'picked_up'])
               .is('rider_id', null)
               .order('created_at', { ascending: true })
               .limit(1)
@@ -385,23 +378,15 @@ export default function DeliveryMapPage() {
                 id: o.id,
                 restaurant: merchant?.name || 'Comercio',
                 customer: o.delivery_address || 'Cliente',
-                pickup: {
-                  name: merchant?.name || 'Comercio',
-                  lat: -0.1807, // TODO: Coordenadas reales
-                  lng: -78.4803,
-                },
-                dropoff: {
-                  name: o.delivery_address || 'Cliente',
-                  lat: o.delivery_lat || -0.18,
-                  lng: o.delivery_lng || -78.48,
-                },
+                pickup: { name: merchant?.name || 'Comercio', lat: -0.1807, lng: -78.4803 },
+                dropoff: { name: o.delivery_address || 'Cliente', lat: o.delivery_lat || -0.18, lng: o.delivery_lng || -78.48 },
               })
-              setPendingOrderSource('rescue') // Lo marcamos como rescate
-              setMostrarConfirmacionRechazo(true) // Abrimos el modal de aceptar/rechazar
+              setPendingOrderSource('rescue')
+              setMostrarConfirmacionRechazo(true)
             } else {
-              alert('Este pedido ya no está disponible o ya fue tomado.')
+              // Si no hay pedidos preparando, abrimos el overlay de pendientes
+              setMostrarPendientes(true)
             }
-          setMostrarPendientes(true)
           }}
         />
 
