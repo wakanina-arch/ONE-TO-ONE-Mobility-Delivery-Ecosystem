@@ -93,7 +93,7 @@ export function PendientesOverlay({ onClose, onBackToPanel, onSelectOrder }: Pen
       {/* Header del overlay */}
       <div className="flex shrink-0 items-center gap-3 border-b border-white/20 px-4 py-3">
         <button onClick={onBackToPanel} className="flex items-center gap-2 text-sm text-white/80 hover:text-white transition">
-          <ArrowLeft className="h-4 w-4" /> Volver al Panel
+          <ArrowLeft className="h-4 w-4" /> Volver a Producción
         </button>
         <h2 className="ml-auto font-serif text-lg font-bold text-amber-400 drop-shadow-lg">Pendientes</h2>
       </div>

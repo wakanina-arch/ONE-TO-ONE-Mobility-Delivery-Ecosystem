@@ -110,7 +110,7 @@ export default function DeliveryPanel() {
     },
     {
       label: 'Wikipedia',
-      description: 'Consulta offline mientras esperas',
+      description: 'Biblioteca de investigación y conocimiento',
       icon: BookOpen,
       href: '/delivery/wikipedia',
     },

@@ -13,7 +13,7 @@ export function PanelRyderOverlay({ onClose, onNavigate }: PanelRyderOverlayProp
     { label: 'Pendientes', description: 'Rescata servicios atascados', icon: Package, href: '/pendientes' },
     { label: 'Telemetría', description: 'Entregas, kilómetros, ganancias', icon: BarChart3, href: '/telemetria' },
     { label: 'Canal Ryder', description: 'Frecuencia de comunicación de la alianza', icon: Zap, href: '/canal' },
-    { label: 'Wikipedia', description: 'Consulta offline mientras esperas', icon: BookOpen, href: '/delivery/wikipedia' },
+    { label: 'Wiki Ryder', description: 'Consulta offline mientras esperas', icon: BookOpen, href: '/delivery/wikipedia' },
   ]
 
   return (
@@ -28,7 +28,7 @@ export function PanelRyderOverlay({ onClose, onNavigate }: PanelRyderOverlayProp
           Volver al mapa
         </button>
         <h2 className="ml-auto font-serif text-lg font-bold text-amber-400 drop-shadow-lg">
-          Panel Ryder
+          Centro de Producción
         </h2>
       </div>
 

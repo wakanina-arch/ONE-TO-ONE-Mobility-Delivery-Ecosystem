@@ -330,7 +330,7 @@ export default function DeliveryMapPage() {
             className="flex items-center gap-1.5 px-2 py-2 text-slate-300 hover:text-white transition"
             title="Abrir Panel"
           >
-            <span className="text-xs font-medium">Panel</span>
+            <span className="text-xs font-medium">Producción</span>
             <LayoutDashboard className="h-4 w-4" />
           </button>
 
