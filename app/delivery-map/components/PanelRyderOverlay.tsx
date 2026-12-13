@@ -1,6 +1,7 @@
 'use client'
 
-import { ArrowLeft, User, BarChart3, BookOpen, ChevronRight, Map as MapIcon, MapPin, Package, MessageCircle, Zap } from 'lucide-react'
+import { GitCompareArrows, ScanBox, Shrink } from "lucide-react"
+import { ArrowLeft, User, BarChart3, BookOpen, ChevronRight, Map as MapIcon, MapPin, Package, MessageCircle, Zap, Radio, GraduationCap, Puzzle,  } from 'lucide-react'
 
 interface PanelRyderOverlayProps {
   onClose: () => void
@@ -9,12 +10,12 @@ interface PanelRyderOverlayProps {
 
 export function PanelRyderOverlay({ onClose, onNavigate }: PanelRyderOverlayProps) {
   const items = [
-    { label: 'Sectores', description: 'Cambia de zona o revisa tu cola', icon: MapPin, href: '/sectores' },
-    { label: 'Pendientes', description: 'Rescata servicios atascados', icon: Package, href: '/pendientes' },
-    { label: 'Telemetría', description: 'Entregas, kilómetros, ganancias', icon: BarChart3, href: '/telemetria' },
-    { label: 'Canal Ryder', description: 'Frecuencia de comunicación de la alianza', icon: Zap, href: '/canal' },
-    { label: 'Wiki Ryder', description: 'Consulta offline mientras esperas', icon: BookOpen, href: '/delivery/wikipedia' },
-  ]
+  { label: 'Sectores', description: 'Sectorización de Quito, fila de espera', icon: MapPin, href: '/sectores' },
+  { label: 'Pendientes', description: 'Pedidos sin asignar', icon: ScanBox, href: '/pendientes' },
+  { label: 'Telemetría', description: 'Rendimiento operativo', icon: Shrink, href: '/telemetria' },
+  { label: 'Canal Ryder', description: 'Red de comunicación', icon: GitCompareArrows, href: '/canal' },
+  { label: 'Wiki Ryder', description: 'Conocimiento interactivo', icon: Puzzle, href: '/delivery/wikipedia' },
+]
 
   return (
     <div className="flex h-full flex-col">

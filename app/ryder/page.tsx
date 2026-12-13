@@ -354,8 +354,9 @@ export default function PerfilRiderPage() {
 
   return (
     <div className="min-h-screen bg-background pb-24">
-     <header className="sticky top-0 z-50 border-b border-border bg-card/80 backdrop-blur-xl">
+           <header className="sticky top-0 z-50 bg-card/80 backdrop-blur-xl border-b border-border">
         <div className="flex items-center justify-between px-4 py-3">
+          {/* Flecha de volver a la izquierda */}
           <div className="flex w-24 shrink-0 items-center justify-start">
             <Button
               variant="ghost"
@@ -368,10 +369,12 @@ export default function PerfilRiderPage() {
             </Button>
           </div>
 
+          {/* Título centrado */}
           <h1 className="min-w-0 flex-1 truncate px-2 text-center font-serif text-lg font-bold text-foreground">
             Área personal
           </h1>
 
+          {/* Botón de Editar/Guardar a la derecha (como el casco en Estadísticas) */}
           <div className="flex w-24 shrink-0 justify-end">
             <Button
               variant={editando ? 'default' : 'ghost'}

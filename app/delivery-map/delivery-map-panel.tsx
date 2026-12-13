@@ -15,7 +15,7 @@ import { SectoresOverlay } from './components/SectoresOverlay'
 import { PendientesOverlay } from './components/PendientesOverlay'
 import { EstadisticasOverlay } from './components/EstadisticasOverlay'
 import { CanalRyderOverlay } from './components/CanalRyderOverlay'
-import { WikipediaOverlay } from './components/WikipediaOverlay'
+import { WikiRyderOverlay } from './components/WikiRyderOverlay'
 import { getWeatherWithRain, type WeatherZone } from '@/lib/delivery/weather-service'
 import { LogOut, CloudRain, Navigation, CheckCircle2, Thermometer, LayoutDashboard } from 'lucide-react'
 
@@ -634,7 +634,7 @@ export default function DeliveryMapPage() {
           {mostrarWikipedia && (
   <div className="fixed inset-0 z-[10000] flex items-center justify-center p-4 pt-20">
     <div className="flex h-[60vh] w-full max-w-md flex-col overflow-hidden rounded-3xl bg-black/80 shadow-2xl backdrop-blur-2xl border border-white/20">
-      <WikipediaOverlay 
+            <WikiRyderOverlay 
         onClose={() => setMostrarWikipedia(false)} 
         onBackToPanel={() => {
           setMostrarWikipedia(false)
